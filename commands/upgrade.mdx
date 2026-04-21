@@ -1,0 +1,112 @@
+---
+title: "impala upgrade — update all system packages"
+description: "Check for updates across both official pacman repositories and AUR packages, review what will change, and apply all upgrades in one confirmed step."
+keywords: ["upgrade", "update", "aur", "pacman", "impala upgrade", "system update"]
+---
+
+The `upgrade` command checks your entire system for available updates — both pacman repository packages and AUR packages installed outside the official repos. It shows everything that will change in a single table before asking you to confirm. Repository packages are updated with `pacman -Syu`; AUR packages are rebuilt from source using their latest PKGBUILDs.
+
+## Syntax
+
+```bash
+sudo impala upgrade
+```
+
+`upgrade` takes no arguments. The alias `update` is also accepted and behaves identically:
+
+```bash
+sudo impala update
+```
+
+## Interactive workflow
+
+<Steps>
+  <Step title="Check for updates">
+    IMPALA syncs the pacman database (`pacman -Sy`) and scans for repository upgrades, then checks each locally installed AUR/custom package against the AUR RPC for a newer version.
+
+    Progress messages appear during the AUR scan:
+
+    ```
+    [impala] zen-browser is out of date with version 1.0.2-1 available...
+    [impala] yay is up to date with version 12.3.5-1. Skipping...
+    ```
+  </Step>
+  <Step title="Review available updates">
+    All pending updates — both repository and AUR — are shown together in a numbered table.
+
+    ```
+    ╔════════════════════════════════════════════════════════════════╗
+    ║                      Found 5 Packages                         ║
+    ╠═══╦═══════════╦═════════════════╦════════════╦════════════════╣
+    ║ # ║   Repo    ║      Name       ║  Version   ║  Description   ║
+    ╠═══╬═══════════╬═════════════════╬════════════╬════════════════╣
+    ║ 1 ║   local   ║ linux           ║ 6.9.3-1    ║ No description… ║
+    ║ 2 ║   local   ║ mesa            ║ 24.1.2-1   ║ No description… ║
+    ║ 3 ║   [AUR]   ║ zen-browser     ║ 1.0.2-1    ║ Fast, private… ║
+    ...
+    ```
+  </Step>
+  <Step title="Confirm">
+    ```
+    Proceed with upgrade? (Y/n)
+    ```
+
+    Answering `n` cancels without making any changes.
+  </Step>
+  <Step title="Upgrade">
+    1. `pacman -Syu --noconfirm` runs first, updating all repository packages.
+    2. Each AUR package with a pending update is rebuilt with `makepkg` and installed with `pacman -U`.
+
+    AUR packages are processed one at a time. If a package fails, it is added to a failure list and IMPALA moves on to the next one — a single bad build does not abort the entire upgrade.
+  </Step>
+</Steps>
+
+## Examples
+
+Run a full system upgrade:
+
+```bash
+sudo impala upgrade
+```
+
+Using the `update` alias:
+
+```bash
+sudo impala update
+```
+
+## Failure handling
+
+When all upgrades succeed:
+
+```
+[impala] All packages upgraded successfully!
+```
+
+When one or more AUR packages fail to build, IMPALA prints a table of the failures and exits:
+
+```
+[impala] Failed to upgrade 2 package(s). Please check the above list and try
+upgrading manually. If an AUR package failed, it is likely due to a bad
+PKGBUILD, consider installing a similar package instead, or contact the
+maintainers.
+```
+
+Repository packages updated by `pacman -Syu` are not affected by AUR build failures — they are always applied first, before any AUR rebuilds begin.
+
+<Note>
+  AUR packages whose name no longer appears in the AUR (removed or renamed) are skipped with a notice that they will not receive updates through IMPALA.
+
+  ```
+  [impala] old-package from an unknown source has no AUR version available.
+  This package will not receive updates through IMPALA.
+  ```
+</Note>
+
+<Warning>
+  If an AUR package fails during upgrade, IMPALA continues upgrading the remaining packages rather than rolling back. Check the failure table printed at the end and rebuild or reinstall the failed packages manually.
+</Warning>
+
+<Tip>
+  Run `sudo impala upgrade` regularly to keep both your official and AUR packages up to date in a single command, instead of running `pacman -Syu` and manually rebuilding AUR packages separately.
+</Tip>

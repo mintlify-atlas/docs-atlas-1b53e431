@@ -1,0 +1,78 @@
+---
+title: 'How IMPALA installs packages from the AUR'
+description: 'Learn how IMPALA searches the Arch User Repository, resolves dependencies, builds packages with makepkg, and installs them using pacman.'
+keywords: ['AUR', 'Arch User Repository', 'install', 'makepkg', 'PKGBUILD', 'IMPALA']
+---
+
+The Arch User Repository (AUR) is a community-driven repository for Arch Linux users. Unlike the official repositories, AUR packages are not pre-built binaries — they are build scripts called PKGBUILDs that compile and package software on your machine. IMPALA handles the entire process for you: finding packages, resolving dependencies, building, and installing.
+
+## How IMPALA installs AUR packages
+
+When you run `impala install <query>`, IMPALA searches both the AUR and the official pacman repositories simultaneously, then presents a unified results table for you to choose from.
+
+```bash
+sudo impala install spotify
+```
+
+<Steps>
+  <Step title="Search the AUR and pacman repos">
+    IMPALA queries the AUR RPC API at `https://aur.archlinux.org/rpc/v5/search/{query}` and runs `pacman -Ss` against the official repositories. Results from both sources are merged and sorted alphabetically by package name.
+  </Step>
+  <Step title="Choose from the results table">
+    A numbered table lists every matching package. Each row shows the repository, package name, version, and description. Select one or more packages by entering their numbers, separated by spaces.
+
+    ```
+    1  [AUR]   spotify           1:1.2.52.442-1  Spotify music player
+    2  core    spotify-cli       0.9.0-2         CLI for Spotify
+    ```
+  </Step>
+  <Step title="Clone the package repository">
+    For AUR packages, IMPALA clones the package's git repository into `/tmp/impala/`:
+
+    ```bash
+    git clone https://aur.archlinux.org/spotify.git /tmp/impala/spotify
+    ```
+
+    If the clone fails (for example, due to a network hiccup), IMPALA retries once automatically before reporting an error.
+  </Step>
+  <Step title="Read dependencies from .SRCINFO">
+    IMPALA runs `makepkg --printsrcinfo` inside the cloned directory to read both `depends` and `makedepends` from the package's `.SRCINFO` file. These are the runtime and build-time dependencies that must be satisfied before building.
+  </Step>
+  <Step title="Install missing dependencies">
+    IMPALA uses `pacman -T` to determine which dependencies are not already installed on your system. For each missing dependency, IMPALA first checks the official repos and falls back to the AUR if necessary. This process is recursive — AUR dependencies are installed using the same `install_aur` flow. See [dependency resolution](/guides/dependency-resolution) for the full decision logic.
+  </Step>
+  <Step title="Build with makepkg">
+    Once dependencies are satisfied, IMPALA runs `makepkg` in the package directory. The build output (a `.pkg.tar*` file) is placed in `/tmp/impala/<package-name>/`.
+  </Step>
+  <Step title="Install with pacman -U">
+    The built package archive is installed using `pacman -U`:
+
+    ```bash
+    pacman -U /tmp/impala/spotify/spotify-1:1.2.52.442-1-x86_64.pkg.tar.zst --noconfirm
+    ```
+  </Step>
+  <Step title="Clean up">
+    After a successful (or failed) install, IMPALA removes the cloned directory at `/tmp/impala/<package-name>/` to keep your system clean.
+  </Step>
+</Steps>
+
+## Understanding the results table
+
+The `Repo` column tells you where a package comes from:
+
+- **`[AUR]`** — the package is from the Arch User Repository and will be built from source on your machine.
+- **Repo name** (e.g. `extra`, `community`, `core`) — the package is from an official pacman repository and will be installed as a pre-built binary.
+
+Official packages are always faster and safer to install. Use an AUR package only when the software is not available in the official repos.
+
+<Tip>
+  IMPALA searches by package name by default. If you get too many results or none at all, use a shorter, more general keyword. For example, try `jdk` instead of `jdk8-openjdk-headless`.
+</Tip>
+
+## Broken PKGBUILDs
+
+Not every AUR package is well-maintained. A broken or outdated PKGBUILD will cause the `makepkg` step to fail.
+
+<Warning>
+  If a package fails to build, the issue is almost always in the PKGBUILD itself — not in IMPALA. Check the comments section on the package's AUR page (`https://aur.archlinux.org/packages/<name>`) for known issues, patches, or workarounds posted by other users.
+</Warning>

@@ -1,97 +1,74 @@
 ---
-title: "Introduction"
-description: "Welcome to the new home for your documentation"
+title: "IMPALA: User-friendly AUR helper for Arch Linux"
+description: "IMPALA is an AUR helper written in Python that replaces cryptic pacman flags with plain-English commands and a clean, readable table UI."
 ---
 
-## Setting up
+IMPALA (Intelligent Manager for Packages, AUR, and Local Archives) is an AUR helper for Arch Linux and Arch-based distributions. It is designed with beginners in mind without sacrificing the comfort of advanced users — replacing cryptic flags like `-S` and `-Rs` with natural commands like `install` and `remove`, and presenting search results as clean, numbered tables.
 
-Get your documentation site up and running in minutes.
-
-<Card
-  title="Start here"
-  icon="rocket"
-  href="/quickstart"
-  horizontal
->
-  Follow our three step quickstart guide.
-</Card>
-
-## Make it yours
-
-Design a docs site that looks great and empowers your users.
-
-<Columns cols={2}>
-  <Card
-    title="Edit locally"
-    icon="pen-to-square"
-    href="/development"
-  >
-    Edit your docs locally and preview them in real time.
+<CardGroup cols={2}>
+  <Card title="Installation" icon="download" href="/installation">
+    Install IMPALA from the AUR, PyPI, or directly from source in minutes.
   </Card>
-  <Card
-    title="Customize your site"
-    icon="palette"
-    href="/essentials/settings"
-  >
-    Customize the design and colors of your site to match your brand.
+  <Card title="Quickstart" icon="bolt" href="/quickstart">
+    Install your first package and run your first system upgrade with IMPALA.
   </Card>
-    <Card
-    title="Set up navigation"
-    icon="map"
-    href="/essentials/navigation"
-  >
-    Organize your docs to help users find what they need and succeed with your product.
+  <Card title="Command reference" icon="terminal" href="/commands/install">
+    Explore every command IMPALA supports: install, remove, and upgrade.
   </Card>
-  <Card
-    title="API documentation"
-    icon="terminal"
-    href="/api-reference/introduction"
-  >
-    Auto-generate API documentation from OpenAPI specifications.
+  <Card title="AUR packages guide" icon="box" href="/guides/aur-packages">
+    Understand how IMPALA searches, builds, and installs packages from the AUR.
   </Card>
-</Columns>
+</CardGroup>
 
-## Create beautiful pages
+## Why IMPALA?
 
-Everything you need to create world-class documentation.
+Most AUR helpers are built for power users who already know pacman's flag syntax. IMPALA takes a different approach — its commands read like plain English, and its output is designed to be scanned at a glance.
 
-<Columns cols={2}>
-  <Card
-    title="Write with MDX"
-    icon="pen-fancy"
-    href="/essentials/markdown"
-  >
-    Use MDX to style your docs pages.
+<CardGroup cols={3}>
+  <Card title="Plain English" icon="comments">
+    Use `install`, `remove`, and `upgrade` instead of `-S`, `-Rs`, and `-Syu`.
   </Card>
-  <Card
-    title="Code samples"
-    icon="code"
-    href="/essentials/code"
-  >
-    Add sample code to demonstrate how to use your product.
+  <Card title="Unified search" icon="magnifying-glass">
+    Search the AUR and all pacman repositories in a single command.
   </Card>
-  <Card
-    title="Images"
-    icon="image"
-    href="/essentials/images"
-  >
-    Display images and other media.
+  <Card title="Smart filtering" icon="filter">
+    Multi-word queries progressively narrow results — no more wading through irrelevant packages.
   </Card>
-  <Card
-    title="Reusable snippets"
-    icon="recycle"
-    href="/essentials/reusable-snippets"
-  >
-    Write once and reuse across your docs.
+  <Card title="Rich table output" icon="table">
+    Results are displayed as numbered tables with repo, name, version, and description.
   </Card>
-</Columns>
+  <Card title="Auto dependencies" icon="link">
+    IMPALA automatically resolves and installs AUR package dependencies from repos or the AUR.
+  </Card>
+  <Card title="Interactive prompts" icon="hand-pointer">
+    Select packages by number and confirm actions with clear yes/no prompts.
+  </Card>
+</CardGroup>
 
-## Need inspiration?
+## Get started
 
-<Card
-  title="See complete examples"
-  icon="stars"
-  href="https://mintlify.com/customers"
->
-  Browse our showcase of exceptional documentation sites.
-</Card>
+<Steps>
+  <Step title="Install IMPALA from the AUR">
+    ```bash
+    git clone https://aur.archlinux.org/impala-aur-helper.git
+    cd impala-aur-helper
+    makepkg -si
+    ```
+  </Step>
+  <Step title="Search for and install a package">
+    ```bash
+    sudo impala install firefox
+    ```
+    IMPALA will search both the AUR and your configured repositories, display a numbered table, and ask which package(s) to install.
+  </Step>
+  <Step title="Upgrade all packages">
+    ```bash
+    sudo impala upgrade
+    ```
+    IMPALA checks for updates across pacman repositories and AUR packages, then upgrades everything in one step.
+  </Step>
+</Steps>
+
+<Note>
+  IMPALA requires root privileges (run with `sudo`). It is designed for Arch Linux and Arch-based distributions only.
+</Note>

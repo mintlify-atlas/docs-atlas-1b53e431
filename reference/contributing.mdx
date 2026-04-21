@@ -1,0 +1,48 @@
+---
+title: "How to contribute code and issues to IMPALA"
+description: "How to report bugs, fork the repository, set up a local dev environment, open a pull request, and support IMPALA financially through Ko-fi."
+---
+
+IMPALA is open source and welcomes contributions of all kinds — bug reports, feature suggestions, code improvements, and documentation fixes. All contributions are appreciated, no matter how small.
+
+## Contribution workflow
+
+<Steps>
+  <Step title="Find or open an issue">
+    Before writing code, check the [issue tracker](https://github.com/tildes1lly/IMPALA/issues) to see if the bug or feature is already being discussed. If not, open a new issue describing what you want to fix or add.
+  </Step>
+  <Step title="Fork the repository">
+    Fork the [IMPALA repository](https://github.com/tildes1lly/IMPALA) to your own GitHub account.
+  </Step>
+  <Step title="Set up your development environment">
+    Clone your fork and install IMPALA locally:
+
+    ```bash
+    git clone https://github.com/<your-username>/IMPALA.git
+    cd IMPALA
+    pip install .
+    ```
+
+    Alternatively, you can use `makepkg` to install exactly as a user would from the AUR:
+
+    ```bash
+    makepkg -si
+    ```
+  </Step>
+  <Step title="Make your changes">
+    Implement your fix or feature. Keep changes focused — one issue per pull request makes review faster and easier.
+  </Step>
+  <Step title="Open a pull request">
+    Push your branch to your fork and open a pull request against the main IMPALA repository. Reference the issue number in your PR description.
+  </Step>
+</Steps>
+
+## License
+
+IMPALA is licensed under the [GNU General Public License v3.0](https://github.com/tildes1lly/IMPALA/blob/main/LICENSE). By contributing, you agree that your changes will be released under the same license. Make sure any code you contribute is compatible with GPL-3.0.
+
+## Financial support
+
+If you would like to support IMPALA's development financially, you can do so via Ko-fi:
+
+[Support IMPALA on Ko-fi](https://ko-fi.com/V7V71WWUDA)

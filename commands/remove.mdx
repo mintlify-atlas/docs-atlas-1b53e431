@@ -1,0 +1,112 @@
+---
+title: "impala remove — search and remove installed packages"
+description: "Find packages already installed on your system by keyword, pick them from a numbered list, and remove them along with any orphaned dependencies."
+keywords: ["remove", "uninstall", "pacman", "impala remove"]
+---
+
+The `remove` command searches your locally installed packages for a keyword, shows all matches in a numbered table, and removes your selected packages using `pacman -Rs`. This also removes any dependencies that were installed alongside the package and are no longer needed by anything else on your system.
+
+## Syntax
+
+```bash
+sudo impala remove <keyword>
+```
+
+`remove` takes a single keyword. IMPALA runs `pacman -Qs <keyword>` internally to find all installed packages whose name or description contains that string.
+
+## Interactive workflow
+
+<Steps>
+  <Step title="Search installed packages">
+    IMPALA searches locally installed packages matching your keyword and displays them in a numbered table.
+
+    ```
+    ╔═══════════════════════════════════════════════════════════╗
+    ║                    Found 3 Packages                       ║
+    ╠═══╦══════════╦════════════════╦══════════╦════════════════╣
+    ║ # ║   Repo   ║      Name      ║ Version  ║  Description   ║
+    ╠═══╬══════════╬════════════════╬══════════╬════════════════╣
+    ║ 1 ║  extra   ║ firefox        ║ 126.0-1  ║ Fast, Private… ║
+    ║ 2 ║  local   ║ firefox-esr    ║ 115.0-1  ║ Extended…      ║
+    ║ 3 ║  local   ║ firefox-ublock ║ 1.58.0-1 ║ uBlock…        ║
+    ```
+  </Step>
+  <Step title="Select packages">
+    Type the numbers of the packages you want to remove, separated by spaces.
+
+    ```
+    Package(s) to remove (#): 1 2
+    ```
+
+    Invalid numbers produce a warning but do not cancel the operation — valid selections are still processed.
+  </Step>
+  <Step title="Review and confirm">
+    IMPALA lists the selected packages and their source repositories before asking for confirmation.
+
+    ```
+    Selected packages to remove:
+    (1) firefox from extra
+    (2) firefox-esr from local
+
+    Proceed with removal? (Y/n)
+    ```
+  </Step>
+  <Step title="Remove">
+    Each selected package is removed with `pacman -Rs <name> --noconfirm`. The `-Rs` flags remove the package **and** any of its dependencies that are no longer required by other installed packages.
+  </Step>
+</Steps>
+
+## Output table columns
+
+| Column | Description |
+|--------|-------------|
+| `#` | Selection number to enter at the prompt |
+| `Repo` | Where the package was originally installed from (e.g. `extra`, `local`) |
+| `Name` | Package name |
+| `Version` | Currently installed version |
+| `Description` | Short package description |
+
+## Examples
+
+Remove Firefox:
+
+```bash
+sudo impala remove firefox
+```
+
+Remove all packages matching a keyword:
+
+```bash
+sudo impala remove python
+# At the prompt, enter the numbers for each package to remove
+```
+
+## Error handling
+
+**No matching packages** — if no installed packages match your keyword, IMPALA exits cleanly:
+
+```
+[impala] No installed packages found matching 'firefox'. Try a less specific
+query? (example: 'jdk8' -> 'jdk' and select the correct one.)
+```
+
+**No valid selection** — if you enter no numbers, or only invalid numbers, removal is cancelled:
+
+```
+[impala] No valid packages selected. Removal cancelled.
+```
+
+**Removal failures** — if `pacman -Rs` fails for one or more packages (for example, because another installed package still depends on it), IMPALA prints a table of the failed packages:
+
+```
+[impala] Failed to remove 1 package(s). Please check the above list and try
+removing manually.
+```
+
+<Warning>
+  `pacman -Rs` removes the package **and its orphaned dependencies**. Verify the confirmation list carefully before proceeding, especially when removing shared libraries or runtimes that other software may rely on.
+</Warning>
+
+<Note>
+  `remove` accepts only a single keyword. To find a package when you are unsure of the exact name, start with a broad term (e.g. `python`) and select from the results.
+</Note>

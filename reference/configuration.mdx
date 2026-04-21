@@ -1,0 +1,86 @@
+---
+title: "IMPALA system requirements and dependencies"
+description: "Everything IMPALA needs to run: OS compatibility, system packages, Python version, build-time dependencies, and runtime Python libraries."
+---
+
+IMPALA has no user-facing configuration file — behavior is determined entirely by the commands you run. This page documents what must be present on your system before IMPALA can operate, and explains a few runtime details worth knowing about.
+
+## Operating system
+
+IMPALA runs on **Arch Linux** and any Arch-based distribution, including Manjaro, EndeavourOS, and similar. It relies on `pacman`, `makepkg`, and the AUR infrastructure, which are all Arch-specific. It will not work on other Linux distributions.
+
+## System packages
+
+The following packages must be installed before you install or use IMPALA.
+
+| Package | Purpose | Required for |
+|---|---|---|
+| `git` | Clones AUR package sources | Installing any AUR package |
+| `base-devel` | Provides `makepkg` and core build tools | Building AUR packages |
+| `python` >= 3.8 | Runs the IMPALA CLI itself | All operations |
+| `pip` | Installs IMPALA's Python dependencies | Installation only |
+
+<Note>
+  `pip` is only needed during installation. Once IMPALA is installed, you can remove `pip` if you prefer a leaner system.
+</Note>
+
+Install the required packages with:
+
+```bash
+sudo pacman -S git base-devel python python-pip
+```
+
+## Python dependencies
+
+IMPALA depends on three Python libraries. The exact pinned versions used in the current release (1.0-beta1) are listed below, along with their transitive dependencies.
+
+**Direct dependencies:**
+
+| Package | Version | Purpose |
+|---|---|---|
+| `httpx` | 0.28.1 | HTTP client for AUR API requests |
+| `rich` | 14.3.3 | Terminal formatting and table output |
+| `questionary` | 2.1.1 | Interactive confirmation and selection prompts |
+
+**Transitive dependencies (installed automatically):**
+
+| Package | Version |
+|---|---|
+| `anyio` | 4.13.0 |
+| `certifi` | 2026.2.25 |
+| `h11` | 0.16.0 |
+| `httpcore` | 1.0.9 |
+| `idna` | 3.11 |
+| `markdown-it-py` | 4.0.0 |
+| `mdurl` | 0.1.2 |
+| `prompt_toolkit` | 3.0.52 |
+| `Pygments` | 2.19.2 |
+| `wcwidth` | 0.6.0 |
+
+These are installed automatically when you run `pip install .` or `makepkg -si`.
+
+## No configuration file
+
+IMPALA does not read or write any configuration file. There is no `~/.config/impala/` directory, no `.impalarc`, and no environment variables that change behavior. All options are expressed through the command you run.
+
+## Build directory
+
+When IMPALA installs an AUR package, it uses `/tmp/impala/` as its working directory. This directory is created automatically on first run with permissions set to `0o777`. Build artifacts are placed here during the `makepkg` process. The directory persists between runs but is inside `/tmp/`, so it is cleared on reboot.
+
+## Repository discovery
+
+IMPALA reads your system's `pacman.conf` to discover which repositories are enabled, then searches them alongside the AUR. You do not need to configure anything — IMPALA picks up your existing pacman configuration automatically.
+
+## Root privileges
+
+IMPALA requires root privileges to install and remove packages. Always run it with `sudo`:
+
+```bash
+sudo impala install <package>
+sudo impala remove <package>
+sudo impala upgrade
+```
+
+<Warning>
+  IMPALA will exit immediately with an error if run without root privileges.
+</Warning>

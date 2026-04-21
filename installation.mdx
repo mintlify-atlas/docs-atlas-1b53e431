@@ -1,0 +1,138 @@
+---
+title: 'Install IMPALA on Arch Linux: AUR, PyPI, and Source'
+description: "Three ways to install IMPALA on Arch Linux — from the AUR with makepkg, from PyPI with pip, or directly from the GitHub source repository."
+keywords: ['IMPALA', 'install', 'AUR', 'makepkg', 'PyPI', 'pip', 'Arch Linux']
+---
+
+IMPALA is distributed through three channels: the AUR (recommended for most users), PyPI, and the GitHub source repository. All three methods result in the same `impala` command being available system-wide. Choose the method that fits your workflow.
+
+<Note>
+  IMPALA requires root privileges to run. Always invoke it with `sudo impala ...` after installation.
+</Note>
+
+## System requirements
+
+Before installing, confirm the following packages are present on your system:
+
+| Package | Purpose |
+|---|---|
+| `git` | Clone AUR packages and the source repository |
+| `base-devel` | Provides `makepkg` and other build tools |
+| `python` 3.8+ | IMPALA is written in Python |
+| `pip` | Required during installation; can be removed afterwards |
+
+To install any missing requirements:
+
+```bash
+sudo pacman -S git base-devel python python-pip
+```
+
+## Installation methods
+
+### Method 1: From the AUR (recommended)
+
+Installing from the AUR ensures IMPALA is tracked by pacman and will appear in future system upgrades. This is the recommended approach for all Arch Linux users.
+
+<Steps>
+  <Step title="Clone the AUR package">
+    ```bash
+    git clone https://aur.archlinux.org/impala-aur-helper.git
+    ```
+  </Step>
+  <Step title="Enter the package directory">
+    ```bash
+    cd impala-aur-helper
+    ```
+  </Step>
+  <Step title="Build and install with makepkg">
+    ```bash
+    makepkg -si
+    ```
+    The `-s` flag installs missing dependencies automatically. The `-i` flag installs the built package.
+  </Step>
+</Steps>
+
+You can also chain all three commands into one line:
+
+```bash
+git clone https://aur.archlinux.org/impala-aur-helper.git && cd impala-aur-helper && makepkg -si
+```
+
+**If you already have an AUR helper installed**, you can use it to install IMPALA in a single command:
+
+<CodeGroup>
+
+```bash yay
+yay -S impala-aur-helper
+```
+
+```bash paru
+paru -S impala-aur-helper
+```
+
+</CodeGroup>
+
+### Method 2: From PyPI
+
+Installing from PyPI is a quick option if you have pip available. Note that packages installed via pip are not tracked by pacman and will not appear in `pacman -Qu` upgrade checks.
+
+```bash
+pip install impala-aur-helper
+```
+
+<Warning>
+  Installing Python packages with pip outside a virtual environment can conflict with system-managed packages on Arch Linux. Consider using the AUR method if you plan to keep IMPALA long-term.
+</Warning>
+
+### Method 3: From source
+
+Installing from the GitHub source repository is useful if you want to track the latest development commits or contribute to IMPALA.
+
+<Steps>
+  <Step title="Clone the source repository">
+    ```bash
+    git clone https://github.com/tildes1lly/IMPALA.git
+    ```
+  </Step>
+  <Step title="Enter the project directory">
+    ```bash
+    cd IMPALA
+    ```
+  </Step>
+  <Step title="Build and install">
+    Choose either `makepkg` (integrates with pacman) or `pip` (quicker, no pacman tracking):
+
+    <CodeGroup>
+
+    ```bash makepkg (recommended)
+    makepkg -si
+    ```
+
+    ```bash pip
+    pip install .
+    ```
+
+    </CodeGroup>
+  </Step>
+</Steps>
+
+## Verify the installation
+
+After installing, confirm the `impala` command is available:
+
+```bash
+impala help
+```
+
+If the command is not found, ensure that the directory where Python scripts are installed (`~/.local/bin` for pip, or `/usr/bin` for makepkg) is on your `PATH`.
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Quickstart" icon="bolt" href="/quickstart">
+    Walk through your first install, remove, and upgrade with IMPALA.
+  </Card>
+  <Card title="Introduction" icon="book-open" href="/introduction">
+    Learn what IMPALA is and how it compares to other AUR helpers.
+  </Card>
+</CardGroup>

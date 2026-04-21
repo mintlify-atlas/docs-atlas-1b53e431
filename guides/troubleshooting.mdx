@@ -1,0 +1,134 @@
+---
+title: 'Troubleshooting IMPALA: errors and fixes'
+description: 'Fix the most frequent errors in IMPALA: failed builds, clone failures, missing packages, root privilege errors, and packages stuck on unknown sources.'
+keywords: ['troubleshooting', 'errors', 'PKGBUILD', 'AUR', 'makepkg', 'sudo', 'IMPALA']
+---
+
+Most problems with IMPALA fall into a small set of categories: network issues when reaching the AUR, build failures caused by outdated PKGBUILDs, and configuration problems on the local system. This page covers each common error and how to resolve it.
+
+<Note>
+  IMPALA is currently in beta (v1.0-beta1). You may encounter rough edges. If you find a bug not covered here, please open an issue on GitHub.
+</Note>
+
+<AccordionGroup>
+  <Accordion title='"No packages found" for my search query'>
+    IMPALA searches by package name by default. If your query is too specific — for example, a full version string or a long compound name — both the AUR and pacman may return zero results.
+
+    **Fix:** Use a shorter, more general keyword and pick the right package from the results table.
+
+    ```bash
+    # Too specific — likely returns nothing
+    sudo impala install jdk8-openjdk-headless
+
+    # Better — returns all JDK-related packages
+    sudo impala install jdk
+    ```
+  </Accordion>
+
+  <Accordion title="Network error while searching the AUR">
+    If IMPALA cannot reach the AUR RPC API, you will see:
+
+    ```
+    [impala] Error occurred while searching for packages. This is most likely a
+    network issue causing the AUR to become unreachable.
+    ```
+
+    **Fix:** Check your internet connection and test reachability:
+
+    ```bash
+    ping aur.archlinux.org
+    ```
+
+    If the ping succeeds but IMPALA still fails, your network may be blocking HTTPS to that host. If `ping` fails, the AUR may be experiencing downtime — wait and try again later.
+  </Accordion>
+
+  <Accordion title="Failed to clone package from AUR">
+    IMPALA clones AUR packages over HTTPS. If the clone fails, IMPALA automatically retries once. If the second attempt also fails, you will see:
+
+    ```
+    [impala] Failed to clone <package> from AUR. Please check your network
+    connection and try installing manually.
+    ```
+
+    **Fix:** Verify your internet connection, then try cloning manually to confirm the issue:
+
+    ```bash
+    git clone https://aur.archlinux.org/<package>.git /tmp/test-clone
+    ```
+
+    If this succeeds, a transient network error affected IMPALA's attempt — simply re-run the install command.
+  </Accordion>
+
+  <Accordion title="Failed to build — makepkg error">
+    A build failure almost always means the PKGBUILD for the package is broken or outdated, not a problem with IMPALA itself. You will see:
+
+    ```
+    [impala] Failed to build <package> from AUR. Please check the PKGBUILD and
+    try installing manually.
+    ```
+
+    **Fix:** Visit the package's AUR page and read the comments section:
+
+    ```
+    https://aur.archlinux.org/packages/<package-name>
+    ```
+
+    Other users often post patches, workarounds, or notes about when a fix is expected. You can also try cloning and editing the PKGBUILD manually before building.
+
+    <Warning>
+      Do not run a PKGBUILD you do not trust. Always review the contents of `/tmp/impala/<package>/PKGBUILD` before building unfamiliar packages.
+    </Warning>
+  </Accordion>
+
+  <Accordion title='"IMPALA requires root privileges"'>
+    IMPALA must be run as root because installing packages with `pacman -U` requires elevated privileges.
+
+    ```
+    [impala] IMPALA requires root privileges to run. Please run as root or with sudo.
+    ```
+
+    **Fix:** Prefix your command with `sudo`:
+
+    ```bash
+    sudo impala install <package>
+    ```
+  </Accordion>
+
+  <Accordion title="Package listed as failed after upgrade">
+    When you run `impala upgrade`, any AUR package that fails to rebuild is listed in a failure table at the end of the upgrade run:
+
+    ```
+    [impala] Failed to upgrade N package(s). Please check the above list and try
+    upgrading manually. If an AUR package failed, it is likely due to a bad PKGBUILD.
+    ```
+
+    **Fix:** This is typically a broken or outdated PKGBUILD for that specific package. Check the AUR comments page for the package to see whether a fix has been posted. You can also attempt a manual reinstall once the PKGBUILD is updated:
+
+    ```bash
+    sudo impala install <package-name>
+    ```
+  </Accordion>
+
+  <Accordion title="AUR package not receiving update checks">
+    During an upgrade, IMPALA checks your locally installed foreign packages (from `pacman -Qm`) against the AUR. If a package was not installed from the AUR — or if the AUR no longer has a package with that exact name — you will see:
+
+    ```
+    [impala] <package> from an unknown source has no AUR version available.
+    This package will not receive updates through IMPALA.
+    ```
+
+    **Fix:** This is expected behaviour for packages installed manually, from a custom repository, or from a local PKGBUILD that was never submitted to the AUR. IMPALA cannot update what it cannot find. You will need to update these packages manually.
+  </Accordion>
+</AccordionGroup>
+
+## Getting help and reporting bugs
+
+If your issue is not covered above, or if you believe you have found a bug in IMPALA, open an issue on GitHub:
+
+**[https://github.com/tildes1lly/IMPALA/issues](https://github.com/tildes1lly/IMPALA/issues)**
+
+When reporting a bug, include:
+
+- The full command you ran (e.g. `sudo impala install spotify`)
+- The complete terminal output
+- Your Arch Linux version (`uname -r`) and IMPALA version (`v1.0-beta1`)

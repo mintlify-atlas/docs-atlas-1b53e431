@@ -1,0 +1,76 @@
+---
+title: "IMPALA vs yay and paru: AUR helper comparison"
+description: "A fair comparison of IMPALA, yay, and paru across command style, output format, language, target audience, and feature completeness."
+---
+
+IMPALA was directly inspired by [yay](https://github.com/Jguer/yay) and [paru](https://github.com/Morganamilo/paru), two of the most popular AUR helpers available. Both are excellent tools with large user bases and years of development behind them. IMPALA does not try to replace them — it prioritizes a friendlier user experience over feature completeness, with a different audience in mind.
+
+## Side-by-side comparison
+
+| | IMPALA | yay | paru |
+|---|---|---|---|
+| **Language** | Python | Go | Rust |
+| **Command style** | Plain English (`install`, `remove`, `upgrade`) | pacman flags (`-S`, `-Rs`, `-Syu`) | pacman flags (`-S`, `-Rs`, `-Syu`) |
+| **Search output** | Rich formatted table with name, version, repo, and description | Raw pacman-style list | Raw pacman-style list |
+| **Target audience** | Beginners and casual users | Advanced users | Advanced users |
+| **Feature completeness** | Core operations only | Extensive | Extensive |
+| **AUR + repo search** | Unified in one command | Yes | Yes |
+| **Interactive prompts** | Yes (questionary) | Yes | Yes |
+
+## Command style
+
+yay and paru mirror pacman's flag syntax, which is familiar if you already know pacman well. IMPALA takes a different approach — commands are words, not flags:
+
+```bash
+# Install a package
+sudo impala install firefox     # IMPALA
+yay -S firefox                  # yay
+paru -S firefox                 # paru
+
+# Remove a package
+sudo impala remove firefox      # IMPALA
+yay -Rs firefox                 # yay
+paru -Rs firefox                # paru
+
+# Upgrade all packages
+sudo impala upgrade             # IMPALA
+yay -Syu                        # yay
+paru -Syu                       # paru
+```
+
+## Bad PKGBUILD benchmark: Waterfox
+
+The README includes a benchmark using Waterfox, which (at the time of writing) has a broken PKGBUILD in the AUR. This makes it a useful test case: all three helpers are expected to fail, so the comparison is how quickly each one detects the failure and exits.
+
+| Tool | Time to failure |
+|---|---|
+| yay | ~11 minutes |
+| paru | ~15 seconds |
+| IMPALA | ~25 seconds |
+
+IMPALA and paru perform similarly. yay takes significantly longer before surfacing the error.
+
+<Note>
+  This benchmark reflects a specific broken PKGBUILD at a point in time. Results may vary with different packages and different versions of each tool.
+</Note>
+
+## Which tool is right for you?
+
+<Tip>
+  If you are a power user who already knows pacman syntax and wants the most features, **yay or paru are probably better choices**. Both have larger communities, more configuration options, and more advanced capabilities than IMPALA.
+</Tip>
+
+IMPALA is a good fit if:
+
+- You are new to Arch Linux or the AUR
+- You prefer commands that read like plain English
+- You want clean, scannable output rather than raw pacman-style lists
+- You only need the core operations: install, remove, and upgrade
+
+yay or paru are a better fit if:
+
+- You are comfortable with pacman flags
+- You need advanced features like VCS package support, diff viewing, or fine-grained build control
+- You want a more actively featured tool with a larger community
+
+Much love goes to the developers of yay and paru. IMPALA exists to serve a different use case, not to compete with them.

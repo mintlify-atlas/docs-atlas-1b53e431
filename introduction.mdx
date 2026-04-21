@@ -1,0 +1,57 @@
+---
+title: 'IMPALA: The AUR Helper Built for Human Beings'
+description: "IMPALA is a Python-based AUR helper for Arch Linux with plain-English commands, rich table output, and automatic dependency resolution."
+keywords: ['IMPALA', 'AUR helper', 'Arch Linux', 'package manager', 'Python', 'AUR']
+---
+
+IMPALA (Intelligent Manager for Packages, AUR, and Local Archives) is an AUR helper for Arch Linux written in Python. It was designed for users who find tools like `yay` and `paru` difficult to learn — replacing terse flags like `-S` and `-Rs` with plain-English commands like `install` and `remove`, and presenting search results as clean, numbered tables instead of walls of text. Whether you are new to Arch Linux or simply prefer a more guided experience, IMPALA makes package management approachable without removing any capability you need.
+
+## What problem does IMPALA solve?
+
+Traditional AUR helpers inherit pacman's flag-based interface, which requires memorizing combinations like `-Syu`, `-Rs`, or `-Qdt`. IMPALA replaces this model entirely. Every action is a readable word, every result is a formatted table, and every destructive operation asks for explicit confirmation before proceeding. The goal is a package manager you can use confidently on day one.
+
+## Key features
+
+<CardGroup cols={2}>
+  <Card title="Plain-English commands" icon="terminal">
+    Use `install`, `remove`, and `upgrade` instead of memorizing pacman flag combinations.
+  </Card>
+  <Card title="Unified AUR + repo search" icon="magnifying-glass">
+    A single `install` command searches both the AUR and all repositories listed in your `pacman.conf` simultaneously.
+  </Card>
+  <Card title="Keyword narrowing" icon="filter">
+    Provide multiple keywords to narrow results. `impala install zen browser` searches for `zen` first, then filters results to those also matching `browser`.
+  </Card>
+  <Card title="Rich table output" icon="table">
+    Search results are displayed as a formatted table with package name, version, repository, and description — all visible at a glance.
+  </Card>
+  <Card title="Interactive selection" icon="list-ol">
+    Pick packages by number from the results table. You can select multiple packages in one step by entering space-separated numbers.
+  </Card>
+  <Card title="Automatic dependency resolution" icon="diagram-project">
+    IMPALA detects and installs all dependencies required to build AUR packages before proceeding.
+  </Card>
+</CardGroup>
+
+## System requirements
+
+IMPALA runs on Arch Linux and any Arch-based distribution (Manjaro, EndeavourOS, Garuda, etc.). The following packages must be installed before you install IMPALA:
+
+| Requirement | Version | Notes |
+|---|---|---|
+| Arch Linux or Arch-based distro | Any | Required OS |
+| `git` | Any | Required to clone AUR packages |
+| `base-devel` | Any | Required to build packages with `makepkg` |
+| `python` | 3.8 or higher | IMPALA is written in Python |
+| `pip` | Any | Required during installation only; can be removed afterwards |
+
+## Ready to get started?
+
+<CardGroup cols={2}>
+  <Card title="Installation" icon="download" href="/installation">
+    Install IMPALA from the AUR, PyPI, or from source. Includes one-liner options for yay and paru users.
+  </Card>
+  <Card title="Quickstart" icon="bolt" href="/quickstart">
+    Install, remove, and upgrade packages with a complete walkthrough of the interactive workflow.
+  </Card>
+</CardGroup>

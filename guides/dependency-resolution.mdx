@@ -1,0 +1,81 @@
+---
+title: 'AUR dependency resolution in IMPALA explained'
+description: 'Understand how IMPALA reads .SRCINFO, detects missing deps with pacman -T, and recursively installs AUR-only dependencies before building.'
+keywords: ['dependencies', 'AUR', 'makedepends', 'depends', 'pacman -T', 'recursive', 'SRCINFO', 'IMPALA']
+---
+
+AUR packages frequently depend on libraries or tools that are not available in the official Arch repositories. Before IMPALA can build a package, it must ensure every declared dependency is installed. This page explains exactly how IMPALA discovers, locates, and installs those dependencies — including what happens when something goes wrong.
+
+## The dependency resolution flow
+
+<Steps>
+  <Step title="Read makedepends and depends from .SRCINFO">
+    After cloning the package repository, IMPALA runs `makepkg --printsrcinfo` to parse the package metadata. It collects every entry from the `depends` (runtime) and `makedepends` (build-time) fields:
+
+    ```bash
+    makepkg --printsrcinfo
+    ```
+
+    Both types are treated the same way during installation — all must be present before the build can proceed.
+  </Step>
+  <Step title="Find missing dependencies with pacman -T">
+    IMPALA passes the full list of collected dependencies to `pacman -T`, which checks each one against the locally installed package database and prints only those that are missing:
+
+    ```bash
+    pacman -T libssl openssl>=1.1 python-requests some-aur-lib
+    # output: some-aur-lib
+    ```
+
+    Dependencies already installed on your system are skipped entirely — no unnecessary reinstalls.
+  </Step>
+  <Step title="Check official repos first">
+    For each missing dependency, IMPALA runs `pacman -Sp <depname>` to test whether the package is available in the official repositories configured in your `pacman.conf`. Version specifiers (e.g. `>=1.1`, `>2.0`) are stripped before the lookup.
+
+    If `pacman -Sp` returns output, the package exists in an official repo and IMPALA installs it immediately:
+
+    ```bash
+    pacman -S <depname> --noconfirm
+    ```
+  </Step>
+  <Step title="Fall back to the AUR">
+    If the dependency is not found in any official repository, IMPALA searches the AUR by name. When an exact name match is found, it calls `install_aur()` recursively — meaning the dependency goes through the same clone → resolve → build → install pipeline:
+
+    ```
+    Installing spotify
+      └─ depends: libavcodec.so (not in repos)
+           └─ installing ffmpeg-git from AUR
+                └─ depends: nasm (found in extra, installing...)
+    ```
+
+    If no exact match is found in either source, IMPALA warns you and continues:
+
+    ```
+    [impala] Failed to find dependency some-lib in (pacman.conf) and AUR. Installation may fail.
+    ```
+  </Step>
+  <Step title="Build the parent package">
+    Once all reachable dependencies have been installed, IMPALA proceeds to run `makepkg` for the original package. If any dependency was not found and not installed, the build will likely fail at this stage with a `makepkg` error.
+  </Step>
+</Steps>
+
+## Failure scenarios
+
+| Scenario | What IMPALA does |
+|---|---|
+| Dep found in official repos, install succeeds | Continues to next dep |
+| Dep found in official repos, install fails | Tries to find and install from AUR; warns if not found |
+| Dep not in repos, found in AUR | Recursively runs `install_aur` |
+| Dep not in repos, not in AUR | Prints a warning, continues — build will likely fail |
+| AUR dep itself has broken deps | Recursive failure; parent build will also fail |
+
+<Warning>
+  If a dependency install fails, the parent package build will almost certainly fail too. Read the full error output carefully — the failing dependency name is printed before IMPALA attempts the parent build.
+</Warning>
+
+## Version specifiers
+
+Dependency entries in `.SRCINFO` can include version constraints such as `openssl>=3.0` or `python>3.11`. IMPALA strips the version specifier (everything from `>`, `<`, or `=` onward) when looking up packages in both pacman and the AUR. The actual version constraint enforcement is left to `pacman -T` and `makepkg`.
+
+<Tip>
+  If a build fails with a version conflict error from `makepkg`, the installed version of a dependency may not meet the constraint declared in the PKGBUILD. Check the AUR comments page for the package to see if others have encountered the same issue.
+</Tip>

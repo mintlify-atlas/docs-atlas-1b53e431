@@ -1,0 +1,76 @@
+{
+  "projectType": "cli-tool",
+  "projectName": "IMPALA",
+  "projectDescription": "A user-friendly AUR helper for Arch Linux that provides plain-English commands and a clean table-based UI for installing, removing, and upgrading packages from both pacman repositories and the AUR.",
+  "theme": "palm",
+  "primaryColor": "#94cb04",
+  "lightColor": "#545454",
+  "darkColor": null,
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "installation",
+              "quickstart"
+            ]
+          },
+          {
+            "group": "Commands",
+            "pages": [
+              "commands/install",
+              "commands/remove",
+              "commands/upgrade"
+            ]
+          },
+          {
+            "group": "Guides",
+            "pages": [
+              "guides/aur-packages",
+              "guides/dependency-resolution",
+              "guides/troubleshooting"
+            ]
+          },
+          {
+            "group": "Reference",
+            "pages": [
+              "reference/configuration",
+              "reference/comparison",
+              "reference/contributing"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Plain-English commands (install, remove, upgrade) instead of pacman flags",
+    "Unified search across AUR and all configured pacman repositories",
+    "Keyword narrowing — multi-word queries filter results progressively",
+    "Rich table output showing repo, name, version, and description at a glance",
+    "Automatic dependency resolution for AUR packages (from repos and AUR)",
+    "Interactive prompts via Questionary for package selection and confirmation",
+    "Available via AUR, PyPI, and source installation"
+  ],
+  "publicApiSurface": [
+    "impala install <keywords>",
+    "impala remove <keywords>",
+    "impala upgrade",
+    "impala update",
+    "impala help",
+    "aur.search(query, expanded, return_type)",
+    "pacman.search_repos(query, expanded, return_type)",
+    "pacman.search_installed(query, return_type)",
+    "pacman.find_upgrades()",
+    "actions.install_aur(pkg, skip_print)",
+    "actions.install_pacman(pkg)",
+    "actions.remove(pkg)",
+    "actions.find_upgrades()",
+    "actions.upgrade(aur_updates)",
+    "display.pkgtable(packages)"
+  ]
+}

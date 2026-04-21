@@ -1,0 +1,118 @@
+---
+title: "impala install — search and install packages"
+description: "Search both the AUR and your configured pacman repositories simultaneously, pick packages from a numbered table, and install them in one step."
+keywords: ["install", "aur", "pacman", "packages", "impala install"]
+---
+
+The `install` command searches the AUR and all enabled pacman repositories at the same time, merges the results into a single numbered table sorted by name, and lets you pick one or more packages to install. AUR packages are built locally with `makepkg`; repository packages are installed directly with `pacman -S`.
+
+## Syntax
+
+```bash
+sudo impala install <keyword> [keyword2] [keyword3...]
+```
+
+Providing more than one keyword narrows the results. IMPALA queries the AUR and pacman using the first keyword, then filters the combined list to entries whose name contains **all** supplied keywords. This means `sudo impala install zen browser` returns only packages that contain both `zen` and `browser` in the name — far fewer results than `zen` alone.
+
+## Interactive workflow
+
+<Steps>
+  <Step title="Search">
+    IMPALA queries `aur.archlinux.org` and runs `pacman -Ss` for your keywords and displays a combined table of matches.
+
+    ```
+    ╔══════════════════════════════════════════════════════════════════╗
+    ║                      Found 12 Packages                          ║
+    ╠═══╦══════════════╦═══════════════╦══════════╦════════════════════╣
+    ║ # ║     Repo     ║     Name      ║ Version  ║   Description      ║
+    ╠═══╬══════════════╬═══════════════╬══════════╬════════════════════╣
+    ║ 1 ║    [AUR]     ║ firefox-esr   ║ 115.0-1  ║ Extended Support…  ║
+    ║ 2 ║    extra     ║ firefox       ║ 126.0-1  ║ Fast, Private…     ║
+    ║ 3 ║    [AUR]     ║ firefox-nightly ║ 128.0a1 ║ Nightly build…   ║
+    ...
+    ```
+  </Step>
+  <Step title="Select packages">
+    At the prompt, type the numbers of the packages you want, separated by spaces.
+
+    ```
+    Package(s) to install (#): 2 3
+    ```
+
+    IMPALA validates each number. Invalid entries produce a warning but do not cancel the operation — the remaining valid selections are still processed.
+  </Step>
+  <Step title="Review and confirm">
+    IMPALA lists the selected packages and the repository each will be pulled from, then asks for confirmation.
+
+    ```
+    Selected packages to install:
+    (1) firefox from (pacman.conf) extra
+    (2) firefox-nightly from [AUR]
+
+    Proceed with installation? (Y/n)
+    ```
+  </Step>
+  <Step title="Install">
+    - **Pacman repo packages** — installed with `pacman -S <name> --noconfirm`.
+    - **AUR packages** — cloned from `aur.archlinux.org`, dependencies resolved automatically, built with `makepkg`, then installed with `pacman -U`.
+  </Step>
+</Steps>
+
+## Output table columns
+
+| Column | Description |
+|--------|-------------|
+| `#` | Selection number to enter at the prompt |
+| `Repo` | Source — `[AUR]` for AUR packages, or the pacman repository name (e.g. `extra`, `community`) |
+| `Name` | Package name |
+| `Version` | Latest available version |
+| `Description` | Short package description (truncated at 75 characters) |
+
+## Examples
+
+Search and install Firefox:
+
+```bash
+sudo impala install firefox
+```
+
+Narrow results using multiple keywords:
+
+```bash
+sudo impala install zen browser
+```
+
+Install several packages in one session:
+
+```bash
+sudo impala install python
+# At the prompt: 1 4 7
+```
+
+## Error handling
+
+**Network error** — if the AUR is unreachable, IMPALA exits with:
+
+```
+[impala] Error occurred while searching for packages. This is most likely a
+network issue causing the AUR to become unreachable. If the issue persists,
+check your internet connection and run `ping aur.archlinux.org` to test for
+downtime.
+```
+
+**No results found** — if no packages match your keywords:
+
+```
+[impala] No packages found matching '['zen', 'browser']'. Try a less specific
+query? (example: 'jdk8' -> 'jdk' and select the correct one.)
+```
+
+**Partial failures** — if one or more packages fail to install, IMPALA prints a table of the failed packages and continues with the rest. AUR build failures are usually caused by a broken PKGBUILD; check the package comments on `aur.archlinux.org`.
+
+<Warning>
+  AUR packages are community-maintained. Always review the PKGBUILD before installing. IMPALA clones from AUR and builds using your user account via `sudo -u $SUDO_USER makepkg`.
+</Warning>
+
+<Tip>
+  If a search returns too many results, add a second keyword to narrow them down. For example, `sudo impala install python lib` limits results to packages containing both `python` and `lib`.
+</Tip>
